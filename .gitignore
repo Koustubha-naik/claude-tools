@@ -1,0 +1,9 @@
+# build output
+bin/
+obj/
+# published exe (large; rebuild with the publish command in CLAUDE.md)
+OSCPReportWriter/App/
+# editor / OS junk
+.vs/
+*.user
+Thumbs.db

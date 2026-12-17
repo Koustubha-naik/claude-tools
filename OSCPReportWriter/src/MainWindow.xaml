@@ -1,0 +1,376 @@
+<Window x:Class="OSCPReportWriter.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="OSCP Report Writer" Icon="pack://application:,,,/Assets/app.ico" Height="900" Width="1400" MinWidth="1000" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        PreviewKeyDown="Window_PreviewKeyDown" Closing="Window_Closing">
+
+    <Window.Resources>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,14,0,5" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        </Style>
+        <Style x:Key="PageTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="22" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+        </Style>
+        <Style x:Key="PageHint" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource Muted}" />
+            <Setter Property="Margin" Value="0,4,0,6" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+
+        <!-- compact navigation rows with a small accent bar on the selected one -->
+        <Style x:Key="NavRow" TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="10,5" />
+            <Setter Property="Margin" Value="0,1" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="IsEnabled" Value="{Binding Selectable}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Grid>
+                            <Border x:Name="Bg" Background="Transparent" CornerRadius="5" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter />
+                            </Border>
+                            <Border x:Name="Bar" Width="3" Height="16" CornerRadius="1.5" HorizontalAlignment="Left"
+                                    Background="{StaticResource Brand}" Visibility="Collapsed" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#0A000000" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{StaticResource BrandSoft}" />
+                                <Setter TargetName="Bar" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bg" Property="Background" Value="Transparent" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <DockPanel>
+        <!-- top bar -->
+        <Border DockPanel.Dock="Top" Padding="10,7" BorderThickness="0,0,0,1" BorderBrush="{StaticResource Hairline}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Click="Export_Click" ToolTip="Export the PDF (Ctrl+P)">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xEDE1;" Style="{StaticResource Icon}" FontSize="14" />
+                        <TextBlock Text="Export PDF" Style="{StaticResource IconLabel}" />
+                    </StackPanel>
+                </Button>
+                <StackPanel Orientation="Horizontal">
+                    <Button Style="{StaticResource FlatButton}" Click="New_Click" ToolTip="New report (Ctrl+N)">
+                        <TextBlock Text="&#xE8A5;" Style="{StaticResource Icon}" />
+                    </Button>
+                    <Button Style="{StaticResource FlatButton}" Click="Open_Click" ToolTip="Open report (Ctrl+O)">
+                        <TextBlock Text="&#xE8E5;" Style="{StaticResource Icon}" />
+                    </Button>
+                    <Button Style="{StaticResource FlatButton}" Click="Save_Click" ToolTip="Save (Ctrl+S)">
+                        <TextBlock Text="&#xE74E;" Style="{StaticResource Icon}" />
+                    </Button>
+                    <Button Style="{StaticResource FlatButton}" Click="SaveAs_Click" ToolTip="Save as (Ctrl+Shift+S)">
+                        <TextBlock Text="&#xE792;" Style="{StaticResource Icon}" />
+                    </Button>
+                    <Border Style="{StaticResource Divider}" />
+                    <Button Style="{StaticResource FlatButton}" Click="Find_Click" ToolTip="Find (Ctrl+F) or replace (Ctrl+H) text in every section, e.g. an IP address">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" />
+                            <TextBlock Text="Find" Style="{StaticResource IconLabel}" />
+                        </StackPanel>
+                    </Button>
+                    <ToggleButton x:Name="SpellBox" IsChecked="True" Style="{StaticResource FlatToggle}"
+                                  Checked="Spell_Changed" Unchecked="Spell_Changed" ToolTip="Spell check on / off (code is never checked)">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xF87B;" Style="{StaticResource Icon}" />
+                            <TextBlock Text="Spelling" Style="{StaticResource IconLabel}" />
+                        </StackPanel>
+                    </ToggleButton>
+                </StackPanel>
+                <TextBlock x:Name="StatusText" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="12,0,14,0"
+                           FontSize="12" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+        </Border>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="264" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- navigation -->
+            <Border Grid.Column="0" BorderThickness="0,0,1,0" BorderBrush="{StaticResource Hairline}">
+                <DockPanel>
+                    <Border DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" BorderBrush="{StaticResource Hairline}" Padding="8,6">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Style="{StaticResource FlatButton}" Click="AddMachine_Click" ToolTip="Add a machine with the standard sections">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE710;" Style="{StaticResource Icon}" FontSize="12" />
+                                    <TextBlock Text="Machine" Style="{StaticResource IconLabel}" />
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource FlatButton}" Click="AddChapter_Click" ToolTip="Add a chapter of your own (e.g. Appendix)">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE710;" Style="{StaticResource Icon}" FontSize="12" />
+                                    <TextBlock Text="Chapter" Style="{StaticResource IconLabel}" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                    <ListBox x:Name="Nav" BorderThickness="0" Padding="8,8,8,4" Background="Transparent"
+                             ItemContainerStyle="{StaticResource NavRow}"
+                             SelectionChanged="Nav_SelectionChanged"
+                             PreviewMouseRightButtonDown="Nav_PreviewMouseRightButtonDown"
+                             ContextMenuOpening="Nav_ContextMenuOpening"
+                             ToolTip="Right-click an item to add, rename, move or delete" ToolTipService.InitialShowDelay="1500"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ContextMenu>
+                            <ContextMenu />
+                        </ListBox.ContextMenu>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Title}" Margin="{Binding Indent}" FontWeight="{Binding Weight}"
+                                           FontSize="{Binding TextSize}" Opacity="{Binding TextOpacity}"
+                                           Foreground="{StaticResource Ink}" TextTrimming="CharacterEllipsis" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <Grid Grid.Column="1">
+                <!-- exam details -->
+                <ScrollViewer x:Name="CoverPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="44,30" Width="520" HorizontalAlignment="Left">
+                        <TextBlock Text="Exam Details" Style="{StaticResource PageTitle}" />
+                        <TextBlock Text="Shown on the cover page of the PDF." Style="{StaticResource PageHint}" />
+                        <TextBlock Text="Report title" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="ReportTitleBox" TextChanged="Cover_Changed" />
+                        <TextBlock Text="Subtitle (may be empty)" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="SubtitleBox" TextChanged="Cover_Changed" />
+                        <TextBlock Text="Full name" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="StudentBox" TextChanged="Cover_Changed" />
+                        <TextBlock x:Name="OsidLabel" Text="OSID" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="OsidBox" TextChanged="Cover_Changed" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="16" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Email" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="EmailBox" TextChanged="Cover_Changed" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Exam date" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="DateBox" TextChanged="Cover_Changed" />
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Text="Logo (top of the cover page)" Style="{StaticResource FieldLabel}" Margin="0,22,0,8" />
+                        <DockPanel>
+                            <Border Width="200" Height="64" CornerRadius="6" BorderThickness="1" BorderBrush="{StaticResource Hairline}"
+                                    Background="White" Padding="8,6" Cursor="Hand" MouseLeftButtonUp="LogoBox_Click"
+                                    ToolTip="Choose a logo image (PNG with a transparent background looks best)">
+                                <Grid>
+                                    <Image x:Name="LogoPreview" Stretch="Uniform" HorizontalAlignment="Left" RenderOptions.BitmapScalingMode="HighQuality" />
+                                    <TextBlock x:Name="LogoEmpty" Text="No logo" Foreground="{StaticResource Muted}" FontSize="12.5"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+                                <Button Style="{StaticResource FlatButton}" Click="ChooseLogo_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xEB9F;" Style="{StaticResource Icon}" FontSize="13" />
+                                        <TextBlock x:Name="LogoChooseText" Text="Choose image…" Style="{StaticResource IconLabel}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="LogoRemoveButton" Style="{StaticResource FlatButton}" Click="RemoveLogo_Click"
+                                        ToolTip="Remove the logo" Foreground="{StaticResource Danger}">
+                                    <TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" FontSize="13" />
+                                </Button>
+                            </StackPanel>
+                        </DockPanel>
+                        <TextBlock Text="PDF colour" Style="{StaticResource FieldLabel}" Margin="0,22,0,8" />
+                        <WrapPanel x:Name="ColourPanel" />
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- machine details -->
+                <ScrollViewer x:Name="MachinePanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="44,30" Width="520" HorizontalAlignment="Left">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button Style="{StaticResource FlatButton}" Click="AddSection_Click" ToolTip="Add a section to this machine">
+                                    <TextBlock Text="&#xE710;" Style="{StaticResource Icon}" FontSize="13" />
+                                </Button>
+                                <Button Style="{StaticResource FlatButton}" Click="MoveUp_Click" ToolTip="Move up">
+                                    <TextBlock Text="&#xE74A;" Style="{StaticResource Icon}" FontSize="13" />
+                                </Button>
+                                <Button Style="{StaticResource FlatButton}" Click="MoveDown_Click" ToolTip="Move down">
+                                    <TextBlock Text="&#xE74B;" Style="{StaticResource Icon}" FontSize="13" />
+                                </Button>
+                                <Button Style="{StaticResource FlatButton}" Click="Delete_Click" ToolTip="Remove this machine" Foreground="{StaticResource Danger}">
+                                    <TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" FontSize="13" />
+                                </Button>
+                            </StackPanel>
+                            <TextBlock Text="Machine" Style="{StaticResource PageTitle}" />
+                        </DockPanel>
+                        <TextBlock Text="Write each step in the sections under this machine on the left." Style="{StaticResource PageHint}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="16" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Name / hostname" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="MNameBox" TextChanged="Machine_Changed" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="IP address" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="MIpBox" TextChanged="Machine_Changed" />
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Text="Type" Style="{StaticResource FieldLabel}" />
+                        <ComboBox x:Name="MCategoryBox" SelectionChanged="Machine_Changed" HorizontalAlignment="Stretch" />
+                        <TextBlock Text="local.txt" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="MLocalBox" FontFamily="Cascadia Mono, Consolas" TextChanged="Machine_Changed" />
+                        <TextBlock Text="proof.txt" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="MProofBox" FontFamily="Cascadia Mono, Consolas" TextChanged="Machine_Changed" />
+
+                        <TextBlock Text="Extra details" FontSize="15" FontWeight="SemiBold" Margin="0,28,0,0" />
+                        <TextBlock Text="Extra rows for this machine's table in the PDF (OS, credentials, ports…). Empty rows are skipped."
+                                   Style="{StaticResource PageHint}" FontSize="12.5" />
+                        <StackPanel x:Name="ExtrasPanel" />
+                        <Button Style="{StaticResource FlatButton}" HorizontalAlignment="Left" Margin="-8,8,0,0" Click="AddExtra_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE710;" Style="{StaticResource Icon}" FontSize="12" />
+                                <TextBlock Text="Add detail" Style="{StaticResource IconLabel}" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- section editor -->
+                <DockPanel x:Name="EditorPanel" Visibility="Collapsed">
+                    <Border DockPanel.Dock="Top" Padding="18,10,14,8" BorderThickness="0,0,0,1" BorderBrush="{StaticResource Hairline}">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,6">
+                                <StackPanel x:Name="HeaderActions" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Style="{StaticResource FlatButton}" Click="AddSection_Click" ToolTip="Add a new section below this one">
+                                        <TextBlock Text="&#xE710;" Style="{StaticResource Icon}" FontSize="13" />
+                                    </Button>
+                                    <Button Style="{StaticResource FlatButton}" Click="Rename_Click" ToolTip="Rename (F2)">
+                                        <TextBlock Text="&#xE8AC;" Style="{StaticResource Icon}" FontSize="13" />
+                                    </Button>
+                                    <Button Style="{StaticResource FlatButton}" Click="MoveUp_Click" ToolTip="Move up">
+                                        <TextBlock Text="&#xE74A;" Style="{StaticResource Icon}" FontSize="13" />
+                                    </Button>
+                                    <Button Style="{StaticResource FlatButton}" Click="MoveDown_Click" ToolTip="Move down">
+                                        <TextBlock Text="&#xE74B;" Style="{StaticResource Icon}" FontSize="13" />
+                                    </Button>
+                                    <Grid x:Name="ChapterOptions">
+                                        <ToggleButton x:Name="OptionsToggle" Style="{StaticResource FlatToggle}" ToolTip="Chapter options"
+                                                      IsChecked="{Binding IsOpen, ElementName=OptionsPopup, Mode=TwoWay}">
+                                            <TextBlock Text="&#xE713;" Style="{StaticResource Icon}" FontSize="13" />
+                                        </ToggleButton>
+                                        <Popup x:Name="OptionsPopup" PlacementTarget="{Binding ElementName=HeaderActions}" Placement="Bottom"
+                                               HorizontalOffset="-110" StaysOpen="False" AllowsTransparency="True">
+                                            <Border Background="White" BorderBrush="{StaticResource Hairline}" BorderThickness="1" CornerRadius="8"
+                                                    Padding="14,10" Margin="0,4,8,8">
+                                                <Border.Effect>
+                                                    <DropShadowEffect BlurRadius="14" ShadowDepth="2" Opacity="0.15" />
+                                                </Border.Effect>
+                                                <StackPanel>
+                                                    <TextBlock Text="Chapter options" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                                    <CheckBox x:Name="OverviewBox" Content="Show the machines / flags table"
+                                                              Checked="ChapterOption_Changed" Unchecked="ChapterOption_Changed" Margin="0,2" />
+                                                    <CheckBox x:Name="NewPageBox" Content="Start on a new page"
+                                                              Checked="ChapterOption_Changed" Unchecked="ChapterOption_Changed" Margin="0,2" />
+                                                    <CheckBox x:Name="AfterBox" Content="Print after the machines (appendix)"
+                                                              Checked="ChapterOption_Changed" Unchecked="ChapterOption_Changed" Margin="0,2" />
+                                                </StackPanel>
+                                            </Border>
+                                        </Popup>
+                                    </Grid>
+                                    <Button x:Name="DeleteButton" Style="{StaticResource FlatButton}" Click="Delete_Click" Foreground="{StaticResource Danger}">
+                                        <TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" FontSize="13" />
+                                    </Button>
+                                </StackPanel>
+                                <TextBlock x:Name="SectionTitle" FontSize="19" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                           Foreground="{StaticResource Ink}" VerticalAlignment="Center" />
+                            </DockPanel>
+
+                            <!-- formatting toolbar -->
+                            <WrapPanel Margin="-8,0,0,0">
+                                <Button Content="Heading" Style="{StaticResource FlatButton}" Click="Heading_Click" ToolTip="Heading (Ctrl+1)" />
+                                <Button Content="Subheading" Style="{StaticResource FlatButton}" Click="Subheading_Click" ToolTip="Subheading (Ctrl+2)" />
+                                <Button Content="Text" Style="{StaticResource FlatButton}" Click="Normal_Click" ToolTip="Normal text, clears formatting (Ctrl+0)" />
+                                <Button Content="Code" Style="{StaticResource FlatButton}" Click="Code_Click" ToolTip="Code block: commands / terminal output (Ctrl+Shift+C)" />
+                                <Button Content="Caption" Style="{StaticResource FlatButton}" Click="Caption_Click"
+                                        ToolTip="Figure caption: put it on the line right under a screenshot. The PDF numbers it 'Figure 1: …' (Ctrl+3)" />
+                                <Border Style="{StaticResource Divider}" />
+                                <Button Style="{StaticResource FlatButton}" Click="Bold_Click" ToolTip="Bold (Ctrl+B)">
+                                    <TextBlock Text="&#xE8DD;" Style="{StaticResource Icon}" FontSize="14" />
+                                </Button>
+                                <Button Style="{StaticResource FlatButton}" Click="Italic_Click" ToolTip="Italic (Ctrl+I)">
+                                    <TextBlock Text="&#xE8DB;" Style="{StaticResource Icon}" FontSize="14" />
+                                </Button>
+                                <Button Style="{StaticResource FlatButton}" Click="Underline_Click" ToolTip="Underline (Ctrl+U)">
+                                    <TextBlock Text="&#xE8DC;" Style="{StaticResource Icon}" FontSize="14" />
+                                </Button>
+                                <Button Style="{StaticResource FlatButton}" Click="InlineCode_Click" ToolTip="Inline code: mark selected words as code (Ctrl+`)">
+                                    <TextBlock Text="&lt;/&gt;" FontFamily="Cascadia Mono, Consolas" FontSize="12.5" VerticalAlignment="Center" />
+                                </Button>
+                                <Button Style="{StaticResource FlatButton}" Click="Link_Click"
+                                        ToolTip="Link (Ctrl+K): make the selected words a link, or change / remove the link at the cursor. Web addresses you type or paste become links by themselves. Ctrl+click a link to open it.">
+                                    <TextBlock Text="&#xE71B;" Style="{StaticResource Icon}" FontSize="14" />
+                                </Button>
+                                <Border Style="{StaticResource Divider}" />
+                                <Button Style="{StaticResource FlatButton}" Click="Bullets_Click" ToolTip="Bulleted list">
+                                    <TextBlock Text="&#xE8FD;" Style="{StaticResource Icon}" FontSize="14" />
+                                </Button>
+                                <Button Style="{StaticResource FlatButton}" Click="Numbers_Click" ToolTip="Numbered list">
+                                    <TextBlock Text="1." FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center" Margin="2,0" />
+                                </Button>
+                                <Border Style="{StaticResource Divider}" />
+                                <Button Style="{StaticResource FlatButton}" Click="InsertImage_Click"
+                                        ToolTip="Insert image files. Tip: Ctrl+V pastes a screenshot, or drag image files in.">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xEB9F;" Style="{StaticResource Icon}" FontSize="14" />
+                                        <TextBlock Text="Image" Style="{StaticResource IconLabel}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource FlatButton}" Click="EditImage_Click"
+                                        ToolTip="Edit the selected screenshot: boxes, arrows, highlights, text, step numbers, redact, crop, resize. Or double-click it. (Ctrl+E)">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE70F;" Style="{StaticResource Icon}" FontSize="14" />
+                                        <TextBlock Text="Mark up" Style="{StaticResource IconLabel}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource FlatButton}" Click="Table_Click"
+                                        ToolTip="Insert a table, or add / delete rows and columns of the table the cursor is in">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xF0E2;" Style="{StaticResource Icon}" FontSize="14" />
+                                        <TextBlock Text="Table" Style="{StaticResource IconLabel}" />
+                                        <TextBlock Text="&#xE70D;" Style="{StaticResource Icon}" FontSize="9" Margin="5,1,0,0" />
+                                    </StackPanel>
+                                </Button>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border x:Name="EditorHost" Background="#F4F4F5" />
+                </DockPanel>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</Window>
