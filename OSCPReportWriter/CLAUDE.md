@@ -10,7 +10,7 @@ one PDF layout with a choice of six main colours. No LaTeX involved.
 |---|---|---|
 | .NET 10 SDK (10.0.405) | `C:\Program Files\dotnet` | Was already on the laptop. Nothing else was installed system-wide. |
 | QuestPDF 2026.9.2 | NuGet package in `src/OSCPReportWriter.csproj` | Creates the PDF. Community license (free for individuals). |
-| Git | `C:\Program Files\Git` | Already present. This folder is **not** a git repo yet. |
+| Git | `C:\Program Files\Git` | Repo root is `E:\4.OSCP\2.TOOLS` (this project is the `OSCPReportWriter/` folder), pushed to github.com/Koustubha-naik/claude-tools (public), branch `main`. `bin/`, `obj/` and `App/` are ignored. |
 | LaTeX (MiKTeX / TeX Live) | **not installed** | Not needed; the app makes PDFs itself. |
 
 ## Folder layout
