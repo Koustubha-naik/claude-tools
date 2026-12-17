@@ -165,6 +165,7 @@ Del delete mark · double-click a text label to change it · Ctrl+Z/Y · Ctrl+S 
 
 ## Not done yet / ideas
 
+- Releases: the exe is shared as a zip (exe + questpdf_fonts_lato.br) on GitHub Releases (v1.0 = 2026-12-17), made via the GitHub API with the token Git saved (no `gh` CLI installed).
 - Submission: OffSec wants OSCP-OS-XXXXX-Exam-Report.pdf inside a password-free .7z of the same name; pack it by hand with 7-Zip.
 - Starter texts in Summary/Methodology are placeholders — the user should rewrite them.
 - Clipboard screenshot paste was only tested in code (self-test), not by hand.
