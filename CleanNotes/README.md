@@ -1,6 +1,6 @@
 # CleanNotes
 
-A plugin and theme that turn [Obsidian](https://obsidian.md) into a clean editor where you see the result, not the Markdown code. Made for study and pentest notes on Windows.
+A plugin and theme that turn [Obsidian](https://obsidian.md) into a clean editor where you see the result, not the Markdown code. Made for study and pentest notes on Windows and Linux.
 
 ![A note with the toolbar](images/note.png)
 
@@ -20,7 +20,9 @@ A plugin and theme that turn [Obsidian](https://obsidian.md) into a clean editor
 
 ## Install
 
-You need Windows, [Obsidian](https://obsidian.md/download) and [Git](https://git-scm.com/download/win).
+You need [Obsidian](https://obsidian.md/download) and [Git](https://git-scm.com/downloads).
+
+### Windows
 
 1. Open your vault (your notes folder) in Obsidian once, then close Obsidian.
 2. Open PowerShell and get the files:
@@ -36,7 +38,25 @@ You need Windows, [Obsidian](https://obsidian.md/download) and [Git](https://git
    powershell -ExecutionPolicy Bypass -File install.ps1 "C:\Users\YOU\Documents\MyVault"
    ```
 
-No Git? Choose **Code → Download ZIP** on the [repo page](https://github.com/Koustubha-naik/claude-tools), unzip it, open PowerShell in the `CleanNotes` folder and do step 3.
+### Linux
+
+1. Open your vault (your notes folder) in Obsidian once, then close Obsidian.
+2. Open a terminal and get the files. On Kali, Ubuntu or Debian, `sudo apt install git` installs Git if you do not have it.
+
+   ```bash
+   git clone https://github.com/Koustubha-naik/claude-tools.git
+   cd claude-tools/CleanNotes
+   ```
+
+3. Install into your vault. Change the path to your own vault, and do not use `sudo`:
+
+   ```bash
+   bash install.sh "$HOME/Documents/MyVault"
+   ```
+
+### Without Git
+
+Choose **Code → Download ZIP** on the [repo page](https://github.com/Koustubha-naik/claude-tools), unzip it, open PowerShell or a terminal in the `CleanNotes` folder and do step 3.
 
 ## Turn it on
 
@@ -64,12 +84,15 @@ Open Obsidian, then **Settings**:
 ## Good to know
 
 - Obsidian starts with no open tabs and all folders closed. Your notes are not affected.
-- Clicking a file Obsidian cannot show opens File Explorer with that file selected. Programs and scripts are never started.
+- Clicking a file Obsidian cannot show opens your file manager at that file. Programs and scripts are never started.
 - A web link alone on its line gets a preview, so that website is contacted once. IP addresses, unusual ports and lab names such as `.htb` are never contacted.
-- Tested with Obsidian 1.16.2 on Windows 11. It uses some internal parts of Obsidian, so a big update could break something.
+- Tested with Obsidian 1.16.2 on Windows 11. Not tested on Linux yet: please open an issue if something does not work there.
+- It uses some internal parts of Obsidian, so a big update could break something.
 - Back up your notes before trying any new plugin.
 
 ## Update
+
+Windows:
 
 ```powershell
 cd claude-tools
@@ -78,8 +101,17 @@ cd CleanNotes
 powershell -ExecutionPolicy Bypass -File install.ps1 "C:\Users\YOU\Documents\MyVault"
 ```
 
+Linux:
+
+```bash
+cd claude-tools
+git pull
+cd CleanNotes
+bash install.sh "$HOME/Documents/MyVault"
+```
+
 Then restart Obsidian.
 
 ## Remove
 
-Switch the plugin off and choose another theme in Settings. Then delete `.obsidian\plugins\minimal-wysiwyg` and `.obsidian\themes\Black Minimal` from your vault. Your notes stay as they are.
+Switch the plugin off and choose another theme in Settings. Then delete `plugins/minimal-wysiwyg` and `themes/Black Minimal` from the hidden `.obsidian` folder in your vault. Your notes stay as they are.
