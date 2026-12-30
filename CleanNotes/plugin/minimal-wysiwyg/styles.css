@@ -1,0 +1,226 @@
+/* Toolbar above each note */
+.wy-host { display: flex; flex-direction: column; }
+.wy-host > .markdown-source-view,
+.wy-host > .markdown-reading-view { flex: 1 1 0; min-height: 0; height: auto; }
+
+.wy-bar {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1px;
+  margin: 8px 12px;
+  padding: 5px 8px;
+  background: var(--toolbar-background, var(--background-secondary));
+  border: 1px solid var(--toolbar-border, var(--background-modifier-border));
+  border-radius: 12px;
+  box-shadow: var(--toolbar-shadow, none);
+}
+.workspace-leaf-content[data-mode="preview"] .wy-bar { display: none; }
+.wy-bar .wy-button.wy-button { width: 30px; height: 30px; padding: 0; justify-content: center; background: transparent; border: none; border-radius: 8px; box-shadow: none; transition: background-color .12s, color .12s; }
+.wy-bar .wy-button.wy-button:hover:enabled { background: var(--background-modifier-hover); color: var(--text-normal); }
+.wy-bar .wy-button.wy-button.is-on,
+.wy-bar .wy-button.wy-button.is-on:hover { background: var(--interactive-accent); color: var(--text-on-accent); }
+.wy-bar .wy-button:disabled { opacity: .35; }
+.wy-gap { width: 1px; height: 18px; margin: 0 4px; background: var(--toolbar-border, var(--background-modifier-border)); }
+
+/* The lock sits at the far right, with the theme button next to it and room kept free for both */
+.wy-host > .wy-bar:has(> .wy-lock) { position: relative; padding-right: 80px; }
+.wy-host > .wy-bar > .wy-theme { right: 39px; }
+.wy-host > .wy-bar > .wy-lock { right: 8px; }
+.wy-host > .wy-bar > :is(.wy-theme, .wy-lock) { position: absolute; top: 0; bottom: 0; margin-block: auto; }
+
+/* Locked note: only the lock and the theme button stay, in the same place */
+.workspace-leaf-content[data-mode="preview"] .wy-locked > .wy-bar { display: flex; }
+.wy-locked > .wy-bar > :not(.wy-lock, .wy-theme) { visibility: hidden; }
+.wy-locked > .wy-bar { background: transparent; border-color: transparent; box-shadow: none; }
+.wy-locked .metadata-add-button { display: none; }
+.wy-locked :is(.metadata-container, .inline-title, input[type="checkbox"]) { pointer-events: none; }
+
+/* Sliders, in the image editor and the player. --fill colours the part behind the handle. */
+.wy-options input[type="range"],
+.wy-player-row input.wy-slider { height: 16px; margin: 0; padding: 0; background: transparent; border: none; box-shadow: none; appearance: none; cursor: pointer; }
+:is(.wy-options input[type="range"], .wy-player-row input.wy-slider)::-webkit-slider-runnable-track {
+  height: 4px;
+  border: none;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--interactive-accent) var(--fill, 0%), var(--background-modifier-border-hover) var(--fill, 0%));
+}
+:is(.wy-options input[type="range"], .wy-player-row input.wy-slider)::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--handle);
+  height: var(--handle);
+  margin-top: calc((4px - var(--handle)) / 2);
+  border: none;
+  border-radius: 50%;
+  background: var(--interactive-accent);
+  box-shadow: none;
+}
+
+/* Table size picker */
+.wy-table-modal { width: auto; }
+.wy-label { color: var(--text-muted); font-size: var(--font-ui-small); margin-top: 8px; }
+.wy-grid { display: grid; grid-template-columns: repeat(8, 24px); gap: 4px; }
+.wy-cell { width: 24px; height: 24px; border: 1px solid var(--background-modifier-border-hover); border-radius: 5px; cursor: pointer; }
+.wy-cell.is-on { background: var(--interactive-accent); border-color: var(--interactive-accent); }
+
+/* Image editor: window and tools */
+.modal.wy-image-modal { width: min(1100px, 94vw); max-width: 94vw; max-height: 94vh; }
+.wy-bar.wy-tools { justify-content: flex-start; margin: 0; }
+
+.wy-options { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 6px; font-size: var(--font-ui-small); }
+.wy-options label { display: flex; align-items: center; gap: 6px; margin-left: 10px; color: var(--text-muted); }
+.wy-options input[type="range"] { width: 80px; --handle: 14px; }
+.wy-options input[type="color"] { width: 24px; height: 24px; margin-left: 4px; padding: 0; border: none; border-radius: 50%; flex: 0 0 auto; min-width: 0; overflow: hidden; }
+.wy-options input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.wy-options input[type="color"]::-webkit-color-swatch { border: none; border-radius: 50%; }
+/* The class is doubled to win over Obsidian's own button styles */
+.wy-options .wy-swatch.wy-swatch { width: 22px; height: 22px; padding: 0; background: var(--swatch); border: 1px solid var(--text-faint); border-radius: 50%; }
+.wy-options .wy-swatch.is-on { outline: 2px solid var(--interactive-accent); outline-offset: 2px; }
+
+/* Image editor: picture */
+.wy-stage { display: flex; justify-content: center; margin-bottom: 12px; }
+.wy-stage img { max-width: 100%; max-height: 50vh; object-fit: contain; }
+.wy-stage.wy-edit-stage {
+  height: 50vh;
+  overflow: auto;
+  margin: 0 0 10px;
+  background: var(--background-secondary-alt);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 12px;
+}
+.wy-edit-stage canvas { max-width: none; max-height: none; height: auto; object-fit: contain; cursor: crosshair; touch-action: none; }
+.wy-holder { position: relative; margin: auto; flex: 0 0 auto; line-height: 0; }
+.wy-holder input.wy-text {
+  position: absolute;
+  transform: translateY(-50%);
+  height: auto;
+  min-width: 160px;
+  padding: 0;
+  line-height: 1.3;
+  font-family: "Segoe UI", sans-serif;
+  font-weight: 600;
+  background: transparent;
+  border: 1px dashed currentColor;
+  box-shadow: none;
+}
+
+.wy-holder input.wy-text.wy-text:focus { border-color: currentColor; border-radius: 4px; box-shadow: none; }
+
+/* Image editor: caption, width and buttons */
+.wy-caption,
+.wy-width { display: flex; align-items: center; color: var(--text-muted); font-size: var(--font-ui-small); }
+.wy-caption { gap: 8px; margin-bottom: 10px; }
+.wy-caption input { flex: 1; }
+.wy-width { gap: 6px; margin-left: auto; }
+.wy-width input { width: 80px; }
+.wy-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* Images in notes */
+.markdown-source-view.is-live-preview .image-embed img { cursor: pointer; }
+.is-live-preview .image-embed[alt]::after { cursor: text; }
+
+/* Captions. Without one, Obsidian uses the file name as alt text, so skip those. */
+.image-embed[alt]:not(
+  [alt=""],
+  [alt$=".png" i], [alt$=".jpg" i], [alt$=".jpeg" i], [alt$=".webp" i],
+  [alt$=".bmp" i], [alt$=".gif" i], [alt$=".svg" i], [alt$=".avif" i]
+) {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+
+  &::after {
+    content: attr(alt);
+    display: block;
+    contain: inline-size; /* wrap to the picture's width */
+    padding: 6px 0 2px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: var(--font-smaller);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Cards for web links and attached files */
+.wy-card {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  max-width: 520px;
+  overflow: hidden;
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border-hover);
+  cursor: pointer;
+  user-select: none;
+  white-space: normal;
+}
+.wy-card:hover { background: var(--background-modifier-hover); }
+.wy-card-holder:not(:empty) { padding: 6px 0; } /* padding, because the editor cannot measure margins */
+.markdown-source-view.mod-cm6 .wy-card img,
+.markdown-rendered .wy-card img { flex: 0 0 120px; width: 120px; min-height: 84px; max-height: 120px; object-fit: cover; border-radius: 0; }
+.wy-card-text { flex: 1; min-width: 0; padding: 8px 12px; line-height: 1.35; }
+.wy-card-title { font-weight: 600; color: var(--text-normal); }
+.wy-card-description { margin-top: 2px; color: var(--text-muted); font-size: var(--font-smaller); }
+.wy-card-title,
+.wy-card-description { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.wy-card-site { margin-top: 4px; color: var(--text-faint); font-size: var(--font-smallest); }
+.internal-embed.wy-file { display: block; }
+.wy-file .wy-card { max-width: 360px; }
+.wy-card-icon { display: flex; align-items: center; padding-left: 12px; color: var(--text-muted); --icon-size: 26px; }
+
+/* Rounded corners for everything shown inside a note */
+.wy-card,
+.internal-embed.wy-player,
+.internal-embed.wy-pdf { border-radius: 10px; }
+
+/* Video and audio player */
+.wy-player { outline: none; }
+.internal-embed.wy-player { overflow: hidden; border: 1px solid var(--background-modifier-border-hover); background: var(--background-secondary); }
+.wy-player.is-video video { display: block; width: 100%; max-height: 70vh; margin: 0; background: #000; border-radius: 0; cursor: pointer; }
+.wy-player.is-audio audio { display: none; }
+.wy-player.is-audio { width: 100%; max-width: 640px; }
+.internal-embed.wy-player[width] { width: attr(width px, auto); max-width: 100%; } /* ![[video.mp4|300]] */
+.wy-player.has-error > :is(video, audio, .wy-player-bar) { display: none; }
+.wy-player-error { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px; color: var(--text-muted); }
+
+.wy-player-bar { container-type: inline-size; width: 100%; background: var(--background-secondary); line-height: 1.3; user-select: none; }
+.wy-player-name { padding: 10px 14px 0; font-weight: 600; font-size: var(--font-ui-medium); color: var(--text-normal); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wy-player-row { display: flex; align-items: center; gap: 4px; padding: 6px 10px; }
+/* The class is doubled to win over Obsidian's own button styles */
+.wy-player-button.wy-player-button { flex: 0 0 auto; width: 32px; height: 32px; padding: 0; justify-content: center; background: transparent; border: none; box-shadow: none; border-radius: 50%; color: var(--text-muted); }
+.wy-player-button.wy-player-button:hover { background: var(--background-modifier-hover); color: var(--text-normal); }
+.wy-player-button.wy-play { background: var(--interactive-accent); color: var(--text-on-accent); }
+.wy-player-button.wy-play:hover { background: var(--interactive-accent-hover); color: var(--text-on-accent); }
+.wy-player-time { flex: 0 0 auto; margin: 0 8px; color: var(--text-muted); font-size: var(--font-ui-small); font-variant-numeric: tabular-nums; }
+
+.wy-player-row input.wy-slider { flex: 0 0 auto; --handle: 12px; }
+.wy-player-row input.wy-seek { flex: 1 1 60px; min-width: 40px; }
+.wy-player-row input.wy-volume { width: 64px; margin-right: 6px; }
+.wy-player-row select.wy-speed { flex: 0 0 auto; width: auto; height: 26px; padding: 0 10px; text-align: center; font-size: var(--font-ui-small); border-radius: 13px; }
+
+@container (max-width: 480px) {
+  .wy-extra { display: none !important; }
+}
+
+.wy-player.wy-player.wy-player:fullscreen { display: block; width: 100%; max-width: none; height: 100%; background: #000; border: none; border-radius: 0; }
+.wy-player.wy-player:fullscreen video { width: 100%; height: 100%; max-height: none; object-fit: contain; }
+.wy-player:fullscreen .wy-player-bar { position: absolute; bottom: 0; left: 0; }
+.wy-player.is-playing.is-idle:fullscreen { cursor: none; }
+.wy-player.is-playing.is-idle:fullscreen .wy-player-bar { display: none; }
+
+/* A video or recording in its own tab */
+:is(.video-container, .audio-container).wy-player { display: flex; flex-direction: column; justify-content: center; margin: auto; }
+.video-container.wy-player { width: 100%; max-width: 1100px; }
+:is(.video-container, .audio-container).wy-player:not(:fullscreen) { height: auto; overflow: hidden; border: 1px solid var(--background-modifier-border-hover); border-radius: 8px; }
+
+/* PDF viewer */
+.internal-embed.wy-pdf { max-height: 75vh; min-height: 220px; overflow: hidden; resize: vertical; border: 1px solid var(--background-modifier-border-hover); }
+.wy-pdf .pdf-toolbar { background: var(--background-secondary); }
+.wy-pdf .pdf-container { background: var(--background-secondary-alt); }
+.wy-pdf-buttons { display: flex; gap: 2px; }
+.wy-pdf-button.wy-pdf-button { background: transparent; border: none; box-shadow: none; height: auto; padding: 5px; }
+.wy-pdf-button.wy-pdf-button:hover { background: var(--background-modifier-hover); }
+.wy-pdf .pdf-toolbar input.pdf-page-input { height: 26px; border-radius: 4px; }
+.wy-pdf:fullscreen { width: 100% !important; height: 100% !important; max-height: none; border: none; border-radius: 0; background: var(--background-primary); }

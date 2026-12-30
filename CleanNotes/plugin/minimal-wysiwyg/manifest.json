@@ -1,0 +1,9 @@
+{
+  "id": "minimal-wysiwyg",
+  "name": "Minimal WYSIWYG",
+  "version": "1.14.2",
+  "minAppVersion": "1.5.7",
+  "description": "A slim toolbar with table, code block, link and image editing.",
+  "author": "Local",
+  "isDesktopOnly": true
+}
